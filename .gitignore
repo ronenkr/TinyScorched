@@ -1,6 +1,5 @@
 # build output (the two release exes in the root are committed)
 build/
-# Crinkler 3.0b is a third-party download: put Crinkler.exe (Win64) at tools\crinkler.exe
-tools/crinkler.exe
+# the original Crinkler download; tools\crinkler.exe (its Win64 build) and its license are committed
 tools/crinkler_dl/
 __pycache__/

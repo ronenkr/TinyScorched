@@ -31,7 +31,7 @@ The game reads the keyboard with `GetAsyncKeyState`, so keys work even when the 
 
 ## Build
 
-Requirements: Visual Studio 2022 Build Tools (x86 MSVC and the Windows SDK) and Crinkler 3.0b at `tools\crinkler.exe`. Crinkler isn't in the repo: download it from github.com/runestubbe/Crinkler (Releases) and copy `Win64\Crinkler.exe` there.
+Requirements: Visual Studio 2022 Build Tools (x86 MSVC and the Windows SDK). Crinkler 3.0b is included as `tools\crinkler.exe` (its Win64 build, from github.com/runestubbe/Crinkler), with its license in `tools\crinkler-LICENSE.txt`. The sizes below depend on this exact Crinkler version.
 
 ```
 build.bat tiny     -> tinyturbo_tiny.exe (4095 bytes): full features with /TINYIMPORT

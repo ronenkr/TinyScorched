@@ -41,19 +41,16 @@ static int map[W * W];      // (dist^2 << 16 | track index), negative = solid
 static int si[5120], sq[32768], px[2048], py[2048];
 static int *fb, SH, sx, sy, RH, th, track, carsel, state, cd, rtime, nfin, cv, lp;
 static unsigned seed, tseed, aw, eph, sph;
-// speech via the Windows speech API (SAPI 5): ISpVoice::Speak is vtable slot 20
+#ifndef SLIM
+// speech via the Windows speech API (SAPI 5): ISpVoice::Speak is vtable slot 20.
+// SpVoice hands out its ISpVoice pointer as its IUnknown, and IID_IUnknown (mostly zeros) packs far smaller than IID_ISpVoice.
 typedef long (__stdcall *SPEAK)(void *, const wchar_t *, unsigned long, void *);
 static void ***voice;
 static const GUID clsid_spvoice = { 0x96749377, 0x3391, 0x11D2, { 0x9E, 0xE3, 0x00, 0xC0, 0x4F, 0x79, 0x73, 0x96 } };
-static const GUID iid_ispvoice = { 0x6C44DF74, 0x72B9, 0x4992, { 0xA1, 0xEC, 0xEF, 0x99, 0x6E, 0x04, 0x22, 0xD4 } };
-#ifdef SLIM
-static const wchar_t words[] = L"finish";
-#define FINISH words
-#else
-static const wchar_t words[] = L"go!\0\0\0one\0\0\0two\0\0\0three\0finish";
-#define FINISH (words + 24)
-#endif
+static const GUID iid_iunknown = { 0, 0, 0, { 0xC0, 0, 0, 0, 0, 0, 0, 0x46 } };
+static const wchar_t words[] = L"go!\0\0\0one\0\0\0two\0\0\0three\0finish";   // 6 wide chars per word
 static void say(const wchar_t *w) { if (voice) ((SPEAK)(*voice)[20])(voice, w, SPF_ASYNC_PURGE, 0); }
+#endif
 static int camx, camy;
 static HDC wdc, mdc;
 static HFONT big, sfont;
@@ -292,7 +289,12 @@ static void tick(void) {
         }
         d = (m & 2047) - c->prog & 2047;   // progress: nearest centre-line index from the map
         if (d < 64) c->prog += d;
-        if (c->prog >= 3 * 2048 && !c->place) { c->place = ++nfin; if (!i) say(FINISH); }
+        if (c->prog >= 3 * 2048 && !c->place) {
+            c->place = ++nfin;
+#ifndef SLIM
+            if (!i) say(words + 24);   // "finish"
+#endif
+        }
     }
     for (i = 0; i < NC; i++) for (j = i + 1; j < NC; j++) {   // soft car-car collisions
         c = car + i; o = car + j;
@@ -386,9 +388,9 @@ void WinMainCRTStartup(void) {
     waveOutWrite(hwo, &whdr, sizeof whdr);
 #endif
     timeBeginPeriod(1);
-#ifndef TEST
+#if !defined(SLIM) && !defined(TEST)
     CoInitializeEx(0, COINIT_MULTITHREADED);
-    CoCreateInstance(&clsid_spvoice, 0, CLSCTX_ALL, &iid_ispvoice, (void **)&voice);
+    CoCreateInstance(&clsid_spvoice, 0, CLSCTX_ALL, &iid_iunknown, (void **)&voice);
 #ifdef AUTOSTART
     if (voice) ((long (__stdcall *)(void *, unsigned short))(*voice)[30])(voice, 0);   // SetVolume(0): silent check
 #endif
